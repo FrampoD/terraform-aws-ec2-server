@@ -116,6 +116,10 @@ resource "aws_lb_target_group" "web" {
   protocol = "HTTP"
   vpc_id   = var.vpc_id
 
+  # Page statique, requetes courtes : 30 s suffisent pour finir les requetes en cours
+  # (300 s par defaut), ce qui raccourcit la suppression de l'ancien ASG.
+  deregistration_delay = 30
+
   health_check {
     path    = "/"
     matcher = "200"
@@ -138,8 +142,12 @@ resource "aws_lb_listener" "http" {
 
 # --- Auto Scaling Group ------------------------------------------------------
 
+# Une nouvelle version du Launch Template change le nom de l'ASG, donc le remplace :
+# Terraform cree d'abord le nouvel ASG (create_before_destroy), attend que min_elb_capacity
+# instances soient saines derriere l'ALB, puis supprime l'ancien. Le Learner Lab refuse
+# autoscaling:StartInstanceRefresh, utilise par un bloc instance_refresh.
 resource "aws_autoscaling_group" "web" {
-  name                = "${local.name}-web"
+  name                = "${local.name}-web-v${aws_launch_template.web.latest_version}"
   min_size            = var.min_size
   max_size            = var.max_size
   desired_capacity    = var.desired_capacity
@@ -155,12 +163,12 @@ resource "aws_autoscaling_group" "web" {
     version = aws_launch_template.web.latest_version
   }
 
-  # Une nouvelle version du Launch Template remplace les instances progressivement.
-  instance_refresh {
-    strategy = "Rolling"
-    preferences {
-      min_healthy_percentage = 50
-    }
+  # L'apply ne se termine que lorsque ces instances repondent derriere l'ALB.
+  min_elb_capacity          = var.min_size
+  wait_for_capacity_timeout = "10m"
+
+  lifecycle {
+    create_before_destroy = true
   }
 
   tag {

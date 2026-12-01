@@ -34,6 +34,12 @@ Le module ne contient pas de bloc `provider` : c'est l'appelant qui le configure
 
 `alb_dns_name`, `target_group_arn`, `asg_name`, `web_security_group_id`.
 
+## Mise à jour des instances
+
+Une modification du Launch Template (AMI, type d'instance, `bootstrap.sh`) crée une nouvelle version, et le nom de l'ASG en dépend (`<projet>-<env>-web-v<version>`). Terraform crée alors un nouvel ASG, attend que `min_size` instances soient saines derrière l'ALB, puis supprime l'ancien (`create_before_destroy`). Le service reste disponible pendant l'opération.
+
+Le Learner Lab refuse `autoscaling:StartInstanceRefresh` : un bloc `instance_refresh` ferait échouer l'apply.
+
 ## Le secret
 
 Le script de démarrage lit `/<project>/<environment>/db_password` dans Parameter Store. Le paramètre est créé par l'environnement appelant, pas par le module. La page affiche « Secret charge : oui/non », jamais la valeur.
@@ -48,4 +54,4 @@ Une version par évolution, publiée par un tag `vX.Y.Z` qu'on ne modifie jamais
 |---|---|
 | `v1.0.0` | Module des TP : une instance EC2 avec son Security Group (SSH, ports publics) |
 | `v2.0.0` | Pile web complète : ALB, target group, listener, Launch Template (IMDSv2), ASG, Security Groups sans SSH. Interface incompatible avec v1 |
-| `v2.1.0` | Version du module affichée sur la page web. Interface inchangée |
+| `v2.1.0` | Version du module affichée sur la page web ; ASG recréé à chaque nouvelle version du Launch Template (au lieu de `instance_refresh`, refusé par le lab) ; délai de retrait du target group à 30 s. Interface inchangée |
