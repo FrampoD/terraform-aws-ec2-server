@@ -22,7 +22,7 @@ cat > /var/www/html/index.html <<EOF
 <p>Environnement : ${environment}</p>
 <p>Instance : $(hostname)</p>
 <p>Secret charge : $SECRET_LOADED</p>
-<p>Version : v2.1.0</p>
+<p>Version : v2.1.1</p>
 EOF
 
 systemctl enable --now nginx
