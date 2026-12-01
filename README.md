@@ -55,3 +55,4 @@ Une version par évolution, publiée par un tag `vX.Y.Z` qu'on ne modifie jamais
 | `v1.0.0` | Module des TP : une instance EC2 avec son Security Group (SSH, ports publics) |
 | `v2.0.0` | Pile web complète : ALB, target group, listener, Launch Template (IMDSv2), ASG, Security Groups sans SSH. Interface incompatible avec v1 |
 | `v2.1.0` | Version du module affichée sur la page web ; ASG recréé à chaque nouvelle version du Launch Template (au lieu de `instance_refresh`, refusé par le lab) ; délai de retrait du target group à 30 s. Interface inchangée |
+| `v2.1.1` | La page affiche « Version : v2.1.1 ». Interface inchangée |
